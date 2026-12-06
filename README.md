@@ -2,10 +2,10 @@
 
 ## Team Information
 
-| Team member | Student number | Preferred email address |
-| --- | --- | --- |
-| Haoyang Feng | 1012921527 | haoyang.feng@mail.utoronto.ca |
-| Jialu Song | 1006316586 | jialu.song@mail.utoronto.ca |
+| Team member  | Student number | Preferred email address       |
+| ------------ | -------------- | ----------------------------- |
+| Haoyang Feng | 1012921527     | haoyang.feng@mail.utoronto.ca |
+| Jialu Song   | 1006316586     | jialu.song@mail.utoronto.ca   |
 
 ## Motivation
 
@@ -24,13 +24,13 @@ We support **`npm run demo:workspace`** as the local run mode. It starts a loopb
 
 We use the course's separate frontend and backend approach (Option B):
 
-| Component | Implementation | Responsibility |
-| --- | --- | --- |
-| Frontend | React, TypeScript, Tailwind CSS, shadcn/ui (`web/`) | Account, device, session, request, and chat interfaces |
-| Control plane | Express and TypeScript (`server/`) | REST and OpenAI-compatible APIs, validation, authorization, device commands, and live events |
-| Relational data | PostgreSQL (`server/migrations/`) | Users, groups, devices, connection tests, sessions, requests, files, and API keys |
-| File storage | Configurable S3-compatible bucket (`server/src/storage.ts`) | Uploaded prompts and generated results; database rows hold object references |
-| Local model substitute | TypeScript mock API (`simulator/src/mock-api.ts`) | Simulated streamed replies for the workspace demo |
+| Component              | Implementation                                              | Responsibility                                                                               |
+| ---------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Frontend               | React, TypeScript, Tailwind CSS, shadcn/ui (`web/`)         | Account, device, session, request, and chat interfaces                                       |
+| Control plane          | Express and TypeScript (`server/`)                          | REST and OpenAI-compatible APIs, validation, authorization, device commands, and live events |
+| Relational data        | PostgreSQL (`server/migrations/`)                           | Users, groups, devices, connection tests, sessions, requests, files, and API keys            |
+| File storage           | Configurable S3-compatible bucket (`server/src/storage.ts`) | Uploaded prompts and generated results; database rows hold object references                 |
+| Local model substitute | TypeScript mock API (`simulator/src/mock-api.ts`)           | Simulated streamed replies for the workspace demo                                            |
 
 Our frontend calls the Express API. In the workspace workflow, our server authenticates the user, records sessions and conversation turns in PostgreSQL, calls the selected backend, and streams reply events to the browser. For the local demo, we point this flow at our loopback mock API. We also have WebSocket paths for the earlier device-control workflow. We document the API in [`docs/API.md`](docs/API.md).
 
@@ -38,13 +38,13 @@ We keep structured state and ownership relationships in PostgreSQL, and uploaded
 
 ## Features
 
-| Requirement or objective | Implemented behavior |
-| --- | --- |
+| Requirement or objective         | Implemented behavior                                                                                                                                                                                                 |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Authentication and authorization | Email/password registration, login, session cookies, CSRF checks, group-scoped API access, and revocable API keys. Every new account receives its own group; invitations and shared group roles are not implemented. |
-| Model sessions | Start a **Local simulated API** session from the Sessions view; a session is required before chatting. |
-| Chat and history | Send prompts, see the reply stream, open earlier conversations, and see the model associated with a session. |
-| PDF files | Attach a PDF of up to 10 MiB to a chat message; the backend records its association with the conversation and exposes a download endpoint. |
-| Device management code | Enrolment, reported hardware, connection tests, and helper behavior exist in the earlier simulator workflow; they are not required for `demo:workspace`. |
+| Model sessions                   | Start a **Local simulated API** session from the Sessions view; a session is required before chatting.                                                                                                               |
+| Chat and history                 | Send prompts, see the reply stream, open earlier conversations, and see the model associated with a session.                                                                                                         |
+| PDF files                        | Attach a PDF of up to 10 MiB to a chat message; the backend records its association with the conversation and exposes a download endpoint.                                                                           |
+| Device management code           | Enrolment, reported hardware, connection tests, and helper behavior exist in the earlier simulator workflow; they are not required for `demo:workspace`.                                                             |
 
 Our advanced course features are authentication and authorization and real-time streaming. We treat file upload/download as part of the core storage requirement, not as an advanced feature. We have not implemented invitations into a shared group. Our local model reply is fixed mock output, so we cannot use it to claim anything about model quality or inference speed.
 
@@ -93,19 +93,22 @@ Live application: [https://openinfer.ddxxlao.xyz/app](https://openinfer.ddxxlao.
 
 We use an S3 bucket for file storage in the deployed application. Our local demo uses process memory for files unless S3 settings are supplied as described in the [Development Guide](#cloud-storage).
 
-The hosted demo runs Express and PostgreSQL on a Linux VM, behind Cloudflare and Caddy. The PDF bucket uses Cloudflare R2. GPU-backed sessions depend on two running llama.cpp hosts. The course demo GPU services were stopped after the presentation to free the machines for experiments. Use the local workspace instructions above for grading.
+The hosted demo runs Express and PostgreSQL on a Linux VM, behind Cloudflare and Caddy. The PDF bucket uses Cloudflare R2. GPU-backed sessions depend on two running llama.cpp hosts. Use the local workspace instructions above for grading.
 
 ## AI Assistance & Verification
 
-We used AI to explore how to deploy the two GPU hosts and to diagnose an interrupted inference stream. An early deployment suggestion could return a model response without using the second GPU. We checked the engine log for local and remote allocations and matched a generated answer to its PostgreSQL request. For the stream failure we used service logs and regression tests covering disconnects during and after generation. The original prompts, response summaries and verification steps are in [our AI interaction record](ai-session.md).
+We used AI mainly for debugging and as a sounding board for design decisions. Early in the project, we discussed our ideas with AI to refine the project concept and sketch the initial architecture.
 
+After building the first version, we found that both its functionality and its visual design fell short of our expectations. After discussing these issues with AI, we decided to redesign the application. We added a home page, reworked the page layouts, and built a chatbot-style interface.
+
+The first AI-assisted chat design combined starting a chat with creating an inference session. Haoyang had designed the state model so that one session could serve several independent conversations. We kept session creation explicit and checked that opening a second chat reused the running session while keeping its message history separate. Our [AI interaction record](ai-session.md) documents this decision and how we diagnosed a later outage.
 
 ## Individual Contributions
 
-| Team member | Specific completed contributions |
-| --- | --- |
+| Team member  | Specific completed contributions                                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Haoyang Feng | Built the control plane and device simulator, integrated multi-model sessions and GPU pairing, and implemented PDF storage and chat attachments. See commits `0489683`, `e60bde1` and `cc98010`. |
-| Jialu Song | Created the local mock API; fixed frontend behavior; tested features; wrote documentation; and modified the interface styling. |
+| Jialu Song   | Created the local mock API; fixed frontend behavior; tested features; wrote documentation; and modified the interface styling.                                                                   |
 
 ## Lessons Learned and Concluding Remarks
 
